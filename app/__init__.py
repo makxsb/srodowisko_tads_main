@@ -10,12 +10,16 @@ from flask import Flask, g
 from .config import KONFIGURACJE
 from .converters import RegionConverter
 
+import os
+from flask import Flask
 
 def create_app(nazwa_konfiguracji="rozwojowa"):
     app = Flask(__name__)
-
-    # Pobieranie klucza z wczytanych zmiennych środowiskowych (.env)
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
+    
+    # DODAJ TĘ LINIJKĘ (odpowiada za wczytanie klucza sesji):
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'awaryjny_klucz_123')
+    
+    # ... reszta Twojego kodu (app.config.from_object, rejestracja filtrów, blueprintów itd.) ...
 
     zarejestruj_filtry(app)
     

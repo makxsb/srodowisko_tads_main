@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Blueprint, abort, current_app, request, render_template, redirect, url_for
-
+from flask import flash
 from .services import (
     dostepne_regiony,
     policz_wskazniki,
@@ -45,12 +45,12 @@ def region(kod):
 
 
 ROK_DOMYSLNY = 2026
-
 @panel_bp.get("/raporty/", defaults={"rok": ROK_DOMYSLNY})
 @panel_bp.get("/raporty/<int(min=2020, max=2030):rok>")
 def raport(rok):
-    n = len(raporty_roku(rok))
-    return f"<h1>Raport {rok}</h1><p>Zapisane raporty: {n}</p>"
+    # Zwracamy szablon zamiast surowego HTML
+    return render_template("report.html", rok=rok, zapisane=raporty_roku(rok))
+
 
 
 @panel_bp.route("/raporty/nowy", methods=["GET", "POST"])
@@ -58,6 +58,7 @@ def nowy_raport():
     if request.method == "GET":
         return "<p>Instrukcja: Wyślij żądanie POST, aby zapisać raport.</p>"
     
+    # Odczyt danych z formularza (właśnie tego Ci brakowało)
     rok = request.form.get("rok", type=int)
     region = request.form.get("region")
     
@@ -68,6 +69,10 @@ def nowy_raport():
         abort(422, description="Rok poza zakresem 2020-2030")
         
     zapisz_raport(rok, region)
+    
+    # Komunikat flash z Zadania 3
+    flash(f"Raport za rok {rok} został zapisany", "sukces")
+    
     return redirect(url_for("panel.raport", rok=rok), 303)
 
 
