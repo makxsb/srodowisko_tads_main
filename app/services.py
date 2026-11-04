@@ -31,3 +31,8 @@ def zapisz_raport(rok, region):
 
 def raporty_roku(rok):
     return [r for r in lista_RAPORTY if r.get("rok") == rok]
+
+def zestawienie_regionow(sciezka):
+    # Zakładając, że masz funkcję dostepne_regiony() i policz_wskazniki()
+    kody = sorted(dostepne_regiony(sciezka))
+    return [policz_wskazniki(sciezka, r) for r in kody]

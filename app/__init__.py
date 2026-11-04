@@ -1,6 +1,9 @@
 import os
 import time
 import logging
+from datetime import date
+from .filters import zarejestruj_filtry
+from .services import dostepne_regiony
 
 from flask import Flask, g
 
@@ -13,6 +16,16 @@ def create_app(nazwa_konfiguracji="rozwojowa"):
 
     # Pobieranie klucza z wczytanych zmiennych środowiskowych (.env)
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
+
+    zarejestruj_filtry(app)
+    
+    @app.context_processor
+    def dane_wspolne():
+            return {
+            "regiony": dostepne_regiony(app.config["SCIEZKA_DANYCH"]),
+            "rok_biezacy": date.today().year,
+        }
+    
 
     @app.before_request
     def before_request():
