@@ -6,8 +6,10 @@ from datetime import date
 from flask import Flask, g
 from flask_wtf.csrf import CSRFProtect
 
+from .commands import zarejestruj_polecenia
 from .config import KONFIGURACJE
 from .converters import RegionConverter
+from .extensions import db, migrate
 from .filters import zarejestruj_filtry
 from .services import dostepne_regiony
 
@@ -17,6 +19,7 @@ csrf = CSRFProtect()
 def create_app(nazwa_konfiguracji="rozwojowa"):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "awaryjny_klucz_123")
+    app.config.from_object(KONFIGURACJE[nazwa_konfiguracji])
 
     @app.before_request
     def before_request():
@@ -29,16 +32,20 @@ def create_app(nazwa_konfiguracji="rozwojowa"):
             response.headers["X-Czas-Ms"] = f"{czas:.2f}"
         return response
 
-    app.config.from_object(KONFIGURACJE[nazwa_konfiguracji])
     app.logger.setLevel(logging.INFO)
 
+    db.init_app(app)
+    migrate.init_app(app, db, render_as_batch=True)
     csrf.init_app(app)
     zarejestruj_filtry(app)
+    zarejestruj_polecenia(app)
+
+    from . import models  # noqa: F401
 
     @app.context_processor
     def dane_wspolne():
         return {
-            "regiony": dostepne_regiony(app.config["SCIEZKA_DANYCH"]),
+            "regiony": dostepne_regiony(),
             "rok_biezacy": date.today().year,
         }
 

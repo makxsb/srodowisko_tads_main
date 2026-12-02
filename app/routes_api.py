@@ -1,28 +1,39 @@
-from flask import Blueprint, abort, current_app, jsonify, request
-from .decorators import wymagany_parametr
+from decimal import Decimal
+from flask import Blueprint, abort, jsonify, request
 
-from .services import dostepne_regiony, policz_wskazniki
-from flask import jsonify
-from .validators import parametr_int
-from .services import raporty_roku
+from .services import dostepne_regiony, policz_wskazniki, raporty_roku, zapisz_raport
 
 api_bp = Blueprint("api", __name__)
 
 
+def _jako_liczby(slownik):
+    return {k: float(v) if isinstance(v, Decimal) else v for k, v in slownik.items()}
+
+
 @api_bp.get("/kpi")
-def kpi():
-    sciezka = current_app.config["SCIEZKA_DANYCH"]
+def api_kpi():
     region = request.args.get("region")
-    if region is not None and region not in dostepne_regiony(sciezka):
+    rok = request.args.get("rok", type=int)
+
+    if region is not None and region not in dostepne_regiony():
         abort(404, description=f"Nieznany region: {region}")
-    return jsonify(policz_wskazniki(sciezka, region))
+
+    wynik = policz_wskazniki(region, rok)
+    return jsonify(_jako_liczby(wynik))
 
 
 @api_bp.get("/raporty")
-@wymagany_parametr("rok")
-def raporty():
-    # Wywołanie walidacji z wymaganym zakresem 2020-2030
-    rok = parametr_int("rok", 2020, 2030)
-    
-    # Zwrócenie dokumentu JSON
-    return jsonify(rok=rok, raporty=raporty_roku(rok))
+def api_raporty():
+    rok = request.args.get("rok", default=2026, type=int)
+    return jsonify({"rok": rok, "raporty": raporty_roku(rok)})
+
+
+@api_bp.post("/raporty")
+def api_nowy_raport():
+    dane = request.get_json(silent=True) or {}
+    rok = dane.get("rok")
+    region = dane.get("region")
+    if not isinstance(rok, int) or region not in dostepne_regiony():
+        abort(400, description="Niepoprawne dane JSON")
+    zapisz_raport(rok, region)
+    return jsonify({"rok": rok, "region": region}), 201
