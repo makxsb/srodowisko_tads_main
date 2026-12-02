@@ -1,0 +1,13 @@
+{# index.html #}
+{% extends "base.html" %}
+{% block tytul %}Strona startowa{% endblock %}
+
+{% block tresc %}
+<h1>Panel wskaźników</h1>
+<p>Aplikacja do analizy przychodów, kosztów i marży w podziale na regiony oraz lata obrachunkowe.</p>
+<ul>
+  <li><a href="{{ url_for('panel.kpi') }}">Przejdź do panelu wskaźników</a></li>
+  <li><a href="{{ url_for('panel.nowy_raport') }}">Zapisz nowy raport roczny</a></li>
+  <li><a href="{{ url_for('panel.wczytaj') }}">Wczytaj nowy zbiór zamówień (CSV)</a></li>
+</ul>
+{% endblock %}

@@ -106,7 +106,7 @@ def zestawienie_regionow():
 
 
 def zapisz_raport(rok, region, uwagi="", szczegoly=False):
-    raport = Raport(rok=rok, region=region, uwagi=uwagi)
+    raport = Raport(rok=rok, region=region, uwagi=uwagi, szczegoly=szczegoly)
     db.session.add(raport)
     try:
         db.session.commit()
